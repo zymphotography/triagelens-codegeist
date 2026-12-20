@@ -31,9 +31,12 @@ async function relatedIssues(issue, asUser) {
   // OR'd single terms (quoted multi-word text~ rarely co-occurs); terms are
   // alphanumeric-only from tokens(), so no JQL escaping holes.
   const clause = terms.map(t => `text ~ "${t}"`).join(' OR ');
-  const jql = encodeURIComponent(`(${clause}) AND key != "${issue.key}" ORDER BY updated DESC`);
-  const res = await client(asUser).requestJira(
-    route`/rest/api/3/search/jql?jql=${jql}&maxResults=10&fields=${FIELDS}`);
+  const jql = `(${clause}) AND key != "${issue.key}" ORDER BY updated DESC`;
+  const res = await client(asUser).requestJira(route`/rest/api/3/search/jql`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jql, maxResults: 10, fields: FIELDS.split(',') }),
+  });
   if (!res.ok) return { related: [], searchFailed: true };
   const j = await res.json();
   return {
