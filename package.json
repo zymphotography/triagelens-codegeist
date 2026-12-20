@@ -1,1 +1,15 @@
-{"dependencies":{"@forge/api":"latest","@forge/bridge":"latest","@forge/react":"latest","@forge/resolver":"latest","react":"latest"},"name":"triagelens","private":true,"scripts":{"test":"node --test test/triage.test.js"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/bridge": "latest",
+    "@forge/react": "latest",
+    "@forge/resolver": "latest",
+    "react": "latest"
+  },
+  "name": "triagelens",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/triage.test.js"
+  },
+  "version": "1.0.0"
+}

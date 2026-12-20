@@ -1,6 +1,7 @@
-import Resolver from '@forge/resolver';
-import api, { route } from '@forge/api';
-import { triage, tokens, adfText } from './triage.js';
+const Resolver = require('@forge/resolver').default;
+const api = require('@forge/api').default;
+const { route } = require('@forge/api');
+const { triage, tokens, adfText } = require('./triage.js');
 
 const KEY_RE = /^[A-Z][A-Z0-9]+-\d+$/;
 const FIELDS = 'summary,description,priority,status,assignee,updated';
@@ -53,7 +54,7 @@ async function run(key, asUser) {
   return { ...triage(issue, related), relatedSearchFailed: searchFailed };
 }
 
-export async function triageIssue(payload) {
+async function triageIssue(payload) {
   const raw = payload?.inputs?.issueKey || payload?.issueKey || '';
   const key = String(raw).trim().toUpperCase();
   if (!KEY_RE.test(key)) {
@@ -72,4 +73,5 @@ resolver.define('getTriage', async ({ context }) => {
     return { ...result, siteUrl: context?.siteUrl || '' };
   } catch (e) { return { error: String(e.message || e) }; }
 });
-export const handler = resolver.getDefinitions();
+const handler = resolver.getDefinitions();
+module.exports = { handler, triageIssue };

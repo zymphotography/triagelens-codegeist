@@ -1,6 +1,6 @@
-import { test } from 'node:test';
-import assert from 'node:assert';
-import { triage, tokens, adfText } from '../src/triage.js';
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { triage, tokens, adfText } = require('../src/triage.js');
 
 test('outage payments P1 with signal evidence', () => {
   const r = triage({ key: 'PAY-1', summary: 'Payment outage, checkout down urgent', priority: 'Highest' });

@@ -8,14 +8,14 @@ const STOP = new Set(
    'error errors problem problems user users using use used get gets getting').split(' ')
 );
 
-export function tokens(s = '') {
+function tokens(s = '') {
   return [...new Set(String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
     .filter(w => w.length > 2 && !STOP.has(w)))];
 }
 
 // Atlassian Document Format -> plain text (walk text nodes only, so JSON
 // structure words like "content"/"paragraph" never pollute scoring).
-export function adfText(node) {
+function adfText(node) {
   if (!node) return '';
   if (typeof node === 'string') return node;
   const parts = [];
@@ -64,7 +64,7 @@ const TEAMS = [
 
 const PRIORITY_POINTS = { highest: 20, high: 10, medium: 0, low: -5, lowest: -10 };
 
-export function triage(issue = {}, related = []) {
+function triage(issue = {}, related = []) {
   const summary = issue.summary || '';
   const description = typeof issue.description === 'string' ? issue.description : adfText(issue.description);
   // Normalize smart punctuation (real Jira text: can’t/isn’t) and strip issue
@@ -150,3 +150,5 @@ export function triage(issue = {}, related = []) {
       : `${issue.key || 'Issue'} → ${team}${runnerUp && top && runnerUp.count === top.count ? ` (tied with ${runnerUp.team})` : ''}, ${level} urgency ${score}/100 (${reasons.join('; ') || 'no strong signals'}), confidence ${confidence}.`,
   };
 }
+
+module.exports = { tokens, adfText, triage };
