@@ -1,0 +1,66 @@
+modules:
+  jira:issuePanel:
+    - key: triagelens-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TriageLens
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: triagelens-agent
+      name: TriageLens Agent
+      description: Explainable Jira triage with evidence for urgency and owner team.
+      prompt: >
+        You are TriageLens, an explainable Jira triage assistant. When the user
+        gives an issue key, call the triage-issue action with that exact key.
+        If no key was given, ask for one - never invent a key or issue data.
+        Report the urgency level and score, owner team, confidence, the exact
+        signal words behind the score, related issues with status, assignee
+        and shared terms, and the recommended next action. If the result says
+        insufficientContext, say so plainly and ask for impact and reproduction
+        steps instead of guessing. You never modify issues; a human decides. The action reads Jira with app-level read:jira-work permission only.
+      conversationStarters:
+        - Triage a Jira issue by key
+        - Why is this issue urgent? Give me the evidence
+      actions:
+        - triage-issue
+  rovo:mcp:
+    - key: triagelens-mcp
+      name: TriageLens MCP
+      tools:
+        - triage-issue
+  action:
+    - key: triage-issue
+      name: Triage issue
+      function: triageIssue
+      description: Read-only explainable triage for one Jira issue key with evidence.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key such as PAY-123, exactly as given by the user.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: triageIssue
+      handler: index.triageIssue
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:chat:rovo
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: triage
+    description: Explainable Jira triage with evidence.
+    keywords: [jira, triage, urgency, routing, duplicate, evidence]
+  id: ari:cloud:ecosystem::app/21abf1eb-b837-43c3-9bbe-ce19e0cda028
